@@ -315,7 +315,7 @@ body {
 .toast.hidden { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(20px); }
 .toast.error { border-color: var(--danger); }
 
-/* ═══ Responsive ═══ */
+/* ═══ Responsive — Tablet ═══ */
 @media (max-width: 768px) {
   .hero-title { font-size: 2rem; }
   .search-box { flex-direction: column; border-radius: var(--radius); padding: 8px; }
@@ -327,4 +327,70 @@ body {
   .tts-controls-row { flex-direction: column; align-items: stretch; }
   .chapter-content { font-size: 1.05rem; }
   .nav-title { max-width: 200px; }
+}
+
+/* ═══ Responsive — Mobile / Termux ═══ */
+@media (max-width: 480px) {
+  :root {
+    --chapter-width: 100%;
+    --radius: 8px;
+    --radius-sm: 6px;
+  }
+
+  .top-nav { padding: 0 12px; height: 50px; }
+  .nav-title { font-size: 0.9rem; max-width: 160px; }
+  .nav-btn { width: 36px; height: 36px; }
+
+  .search-hero { padding: 40px 16px 24px; }
+  .hero-title { font-size: 1.5rem; }
+  .hero-subtitle { font-size: 0.9rem; margin-bottom: 24px; }
+  .hero-glow { width: 250px; height: 250px; }
+  .search-hint { font-size: 0.75rem; }
+
+  .search-results { padding: 0 12px 40px; gap: 10px; grid-template-columns: 1fr; }
+  .novel-card { padding: 10px; gap: 10px; }
+  .novel-card img { width: 60px; height: 85px; }
+  .novel-card-info h3 { font-size: 0.88rem; }
+
+  .novel-header { padding: 12px; gap: 16px; }
+  .novel-cover { width: 110px; height: 160px; }
+  .novel-title-text { font-size: 1.3rem; }
+  .novel-detail { font-size: 0.8rem; }
+  .novel-desc { font-size: 0.8rem; max-height: 80px; }
+
+  .chapter-controls { padding: 0 12px; margin-top: 16px; }
+  .chapter-start input { width: 70px; }
+  .btn-primary, .btn-secondary { padding: 10px 16px; font-size: 0.85rem; width: 100%; justify-content: center; }
+
+  .chapter-list { max-height: 300px; margin: 0 12px 40px; }
+  .chapter-list-item { padding: 10px 12px; font-size: 0.82rem; }
+
+  /* ─── TTS Panel Mobile ─── */
+  .tts-panel { padding: 10px 12px; }
+  .tts-select { max-width: 100%; font-size: 0.8rem; }
+  .speed-control input[type="range"] { width: 80px; }
+  .speed-control span { font-size: 0.75rem; min-width: 30px; }
+  .tts-group label { font-size: 0.75rem; }
+  .tts-action-btn { width: 44px; height: 40px; }
+  .tts-play-btn { width: 52px; }
+  .tts-checkbox { font-size: 0.75rem; margin-left: 0; margin-top: 4px; }
+  .tts-now-reading { font-size: 0.72rem; }
+  .reading-progress { top: 50px; }
+
+  /* ─── Reader Mobile ─── */
+  .view { padding-top: 60px; }
+  .reader-nav-top, .reader-nav-bottom { padding: 10px 12px; gap: 8px; }
+  .btn-batch { padding: 10px 14px; font-size: 0.8rem; width: 100%; justify-content: center; }
+  .batch-info { font-size: 0.8rem; text-align: center; }
+
+  .chapter-toc { padding: 0 12px; }
+  .toc-chip { padding: 6px 10px; font-size: 0.72rem; }
+
+  .chapters-container { padding: 0 14px; }
+  .chapter-block { margin-bottom: 32px; padding: 24px 0; }
+  .chapter-block-title { font-size: 1.1rem; margin-bottom: 20px; }
+  .chapter-content { font-size: 1rem; line-height: 1.8; }
+  .chapter-content p { text-align: left; }
+
+  .toast { font-size: 0.82rem; padding: 10px 18px; bottom: 16px; }
 }

@@ -1,18 +1,68 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const puppeteer = require('puppeteer-extra');
-const StealthPlugin = require('puppeteer-extra-plugin-stealth');
 const cheerio = require('cheerio');
+const fs = require('fs');
 
-puppeteer.use(StealthPlugin());
+// ─── Environment Detection ─────────────────────────────────────────────
+const IS_TERMUX = process.env.PREFIX?.includes('com.termux') ||
+                  fs.existsSync('/data/data/com.termux');
+
+// ─── Puppeteer Setup (works on both Windows/Desktop and Termux) ────────
+let puppeteer;
+if (IS_TERMUX) {
+  // On Termux, use puppeteer-core to avoid downloading x86 Chromium
+  try {
+    puppeteer = require('puppeteer-extra');
+  } catch {
+    puppeteer = require('puppeteer-core');
+  }
+} else {
+  puppeteer = require('puppeteer-extra');
+}
+
+// Load stealth plugin if available
+try {
+  const StealthPlugin = require('puppeteer-extra-plugin-stealth');
+  if (puppeteer.use) puppeteer.use(StealthPlugin());
+} catch {
+  console.log('⚠️  Stealth plugin not available, continuing without it');
+}
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+// ─── Find Chromium executable on the system ────────────────────────────
+function findChromiumPath() {
+  const possiblePaths = IS_TERMUX
+    ? [
+        // Termux chromium paths
+        process.env.PREFIX + '/bin/chromium-browser',
+        process.env.PREFIX + '/bin/chromium',
+        '/data/data/com.termux/files/usr/bin/chromium-browser',
+        '/data/data/com.termux/files/usr/bin/chromium',
+      ]
+    : [
+        // Windows / Desktop paths (puppeteer bundles its own, these are fallbacks)
+        'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+        'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+        '/usr/bin/chromium-browser',
+        '/usr/bin/chromium',
+        '/usr/bin/google-chrome',
+      ];
+
+  for (const p of possiblePaths) {
+    try {
+      if (fs.existsSync(p)) return p;
+    } catch { /* skip */ }
+  }
+  return null;
+}
 
 // ─── Persistent Browser Instance ───────────────────────────────────────
 let browserInstance = null;
@@ -20,17 +70,44 @@ let browserInstance = null;
 async function getBrowser() {
   if (!browserInstance || !browserInstance.connected) {
     console.log('🚀 Launching Puppeteer browser...');
-    browserInstance = await puppeteer.launch({
+
+    const launchArgs = [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-blink-features=AutomationControlled',
+      '--disable-web-security',
+      '--disable-features=IsolateOrigins,site-per-process',
+    ];
+
+    const launchOptions = {
       headless: 'new',
-      args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-blink-features=AutomationControlled',
-        '--disable-web-security',
-        '--window-size=1920,1080',
-        '--disable-features=IsolateOrigins,site-per-process',
-      ],
-    });
+      args: launchArgs,
+    };
+
+    if (IS_TERMUX) {
+      // Termux-specific: use system chromium + extra memory-saving flags
+      const chromiumPath = findChromiumPath();
+      if (!chromiumPath) {
+        throw new Error(
+          'Chromium not found! Install it with: pkg install chromium'
+        );
+      }
+      launchOptions.executablePath = chromiumPath;
+      launchArgs.push(
+        '--disable-gpu',
+        '--disable-dev-shm-usage',
+        '--single-process',
+        '--no-zygote',
+        '--disable-accelerated-2d-canvas',
+        '--disable-software-rasterizer',
+        '--window-size=800,600'
+      );
+      console.log(`📱 Termux mode — using: ${chromiumPath}`);
+    } else {
+      launchArgs.push('--window-size=1920,1080');
+    }
+
+    browserInstance = await puppeteer.launch(launchOptions);
     console.log('✅ Browser launched successfully');
   }
   return browserInstance;
